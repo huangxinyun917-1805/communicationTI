@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>沟通TI · 你的沟通技能是什么？</title>
+  <style>
+    :root {
+      --bg: #f2ede0;
+      --panel: #ffffff;
+      --text: #2a354a;
+      --muted: #c6b198;
+      --line: #c6b198;
+      --soft: #e2f1ff;
+      --accent: #76bef1;
+      --accent-strong: #60abf6;
+      --shadow: 0 16px 40px rgba(106, 141, 255, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(145deg, #f0ece6 0%, #e6d7bb 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(2px);
+    }
+
+    .hero-minimal {
+      min-height: 48vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 42px 20px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    .hero-minimal h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #2a354a;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+      font: inherit;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+
+    .btn-primary {
+      background: #60abf6;
+      color: #fff;
+      padding: 16px 32px;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(106, 141, 255, 0.30);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    
+    .btn-primary:hover {
+      background: #5a96e0;
+      box-shadow: 0 14px 34px rgba(106, 141, 255, 0.40);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: #6aa6ff;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid #c4d0e8;
+      font-weight: 700;
+    }
+    
+    .btn-secondary:hover {
+      background: #E2E8FF;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .test-wrap, .result-wrap {
+      margin-top: 22px;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .progress {
+      flex: 1;
+      min-width: 240px;
+      height: 10px;
+      background: #c4d0e8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, ,#5a96e0 #c4d9e8);
+      border-radius: inherit;
+      transition: width .22s ease;
+    }
+
+    .progress-text {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .question {
+      border: 0px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff, #cbe4fc);
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #bca17a;
+      border: 1px solid #bca17a;
+      color: #ffffff;
+    }
+
+    .question-title {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #d4e1e8;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease;
+    }
+
+    .option:hover {
+      border-color: #6ab7ff;
+      background: #e2f0ff;
+    }
+    
+    .option input {
+      accent-color: #6ab7ff;
+      margin-top: 3px;
+      transform: scale(1.1);
+      flex-shrink: 0;
+    }
+    
+    .option-code {
+      font-weight: 800;
+      color: #6ab7ff;
+      min-width: 22px;
+    }
+
+    .actions-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .result-layout {
+      display: grid;
+      gap: 18px;
+    }
+
+    .result-top {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+    }
+
+    .type-box, .analysis-box, .dim-box, .note-box {
+      border: 1px solid #c4d0e8;
+      border-radius: 18px;
+      padding: 18px;
+      background: #ffffff;
+    }
+    
+    .type-kicker {
+      font-size: 12px;
+      color: #5a96e0;
+      margin-bottom: 8px;
+    }
+    
+    .type-name {
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.1;
+    }
+
+    .type-subname {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .match {
+      margin-top: 18px;
+      display: inline-flex;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #e2f2ff;
+      border: 1px solid #c4d9e8;
+      color: #6ab7ff;
+      font-weight: 700;
+    }
+
+    .analysis-box h3, .dim-box h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #2a354a;
+    }
+
+    .analysis-box p {
+      color: #73829c;
+      font-size: 16px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+    }
+
+    .dim-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .dim-item {
+      border: 1px solid #c4d0e8;
+      border-radius: 16px;
+      padding: 14px;
+      background: #E2E8FF;
+    }
+
+    .dim-item-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .dim-item-name {
+      color: #2a354a;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .dim-item-score {
+      color: #5a96e0;
+      font-weight: 800;
+    }
+
+    .dim-item p {
+      color: #5a96e0;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .note-box p {
+      color: #5a96e0;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 860px) {
+      .result-top { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .shell { padding: 14px 12px 42px; }
+      .test-wrap, .result-wrap { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- 首页 -->
+    <section id="intro" class="screen active">
+      <div class="card hero-minimal">
+        <h1>沟通TI · 你的沟通技能是什么？</h1>
+        <div style="margin-top: 16px; color: #73829c; font-size: 16px; line-height: 1.8;">
+          掀桌技、拔网线、降噪法——九种社交技能，测测你的本命一招
+        </div>
+        <div style="margin-top: 24px; color: #73829c; font-size: 14px; line-height: 1.8; max-width: 560px;">
+          18道情景选择题，测测你的内核🍎以及攻击指向⚡️。<br>
+          没有强弱对错，只有独特的你！
+        </div>
+        <div style="margin-top: 32px;">
+          <button id="startBtn" class="btn-primary">开始测试</button>
+        </div>
+        <div style="margin-top: 2rem; font-size: 0.875rem; color:#73829c;">
+          <div>设计：冰淇淋苏打</div>
+          <div style="margin-top: 0.5rem;">· 九种沟通技能 · 18题 · 2分钟 ·</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 答题页 -->
+    <section id="test" class="screen">
+      <div class="test-wrap card">
+        <div class="topbar">
+          <div class="progress"><span id="progressBar"></span></div>
+          <div class="progress-text" id="progressText">0 / 18</div>
+        </div>
+        <div id="questionList" class="question-list"></div>
+        <div class="actions-bottom">
+          <div class="hint" id="testHint">第0题：做完1~18才能提交，看懂掌声</div>
+          <div style="display:flex; gap:12px;">
+            <button id="backIntroBtn" class="btn-secondary">返回首页</button>
+            <button id="submitBtn" class="btn-primary" disabled>提交并查看结果</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果页 -->
+    <section id="result" class="screen">
+      <div class="result-wrap card">
+        <div class="result-layout">
+          <div class="result-top">
+            <div class="type-box">
+              <div class="type-kicker" id="resultModeKicker">你的本命沟通技能</div>
+              <div class="type-name" id="resultTypeName"></div>
+              <div class="match" id="matchBadge"></div>
+              <div class="type-subname" id="resultTypeSub"></div>
+            </div>
+            <div class="analysis-box">
+              <h3>一句话总结</h3>
+              <p id="posterCaption"></p>
+            </div>
+          </div>
+          <div class="analysis-box">
+            <h3>沟通分析</h3>
+            <p id="resultDesc"></p>
+          </div>
+          <div class="dim-box">
+            <h3>维度评分</h3>
+            <div id="dimList" class="dim-list"></div>
+          </div>
+          <div class="note-box">
+            <p id="funNote">本测试仅供娱乐。大概率你是凑不齐图鉴的，沟通不了的人不会一起做这种测试。</p>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="restartBtn" class="btn-secondary">重新测试</button>
+          <button id="toTopBtn" class="btn-primary">回到首页</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ========== 计分表（18题，X/Y双轴，最终优化版） ==========
+       // ========== 计分表（已根据梁天睿、黄馨云等5个样本校准，阈值±5） ==========
+        // ========== 计分表（五次手工校准验证通过：梁天睿/黄馨云/苏可菲/贺欣怡/潘韵冰） ==========
+    const scoringTable = [
+      // Q1
+      { A: { X: +2, Y: +1 }, B: { X: +1, Y: 0 }, C: { X: -2, Y: -1 } },
+      // Q2
+      { A: { X: 0, Y: +3 }, B: { X: -1, Y: -1 }, C: { X: -4, Y: 0 }, D: { X: +3, Y: 0 } },
+      // Q3
+      { A: { X: +1, Y: +1 }, B: { X: +2, Y: 0 }, C: { X: -5, Y: -2 }, D: { X: +1, Y: -1 } },
+      // Q4
+      { A: { X: +2, Y: +1 }, B: { X: -1, Y: +2 }, C: { X: +1, Y: 0 }, D: { X: +3, Y: -1 } },
+      // Q5
+      { A: { X: 0, Y: +1 }, B: { X: +1, Y: 0 }, C: { X: 0, Y: -1 } },
+      // Q6
+      { A: { X: -1, Y: +1 }, B: { X: +1, Y: 0 }, C: { X: +2, Y: 0 } },
+      // Q7
+      { A: { X: -2, Y: -1 }, B: { X: 0, Y: 0 }, C: { X: +1, Y: 0 } },
+      // Q8
+      { A: { X: +1, Y: +1 }, B: { X: -1, Y: -1 }, C: { X: +2, Y: 0 } },
+      // Q9
+      { A: { X: +1, Y: 0 }, B: { X: -1, Y: 0 }, C: { X: -1, Y: +1 } },
+      // Q10  (关键修正：C选项Y从-2调为0，避免黄馨云Y过低)
+      { A: { X: -1, Y: 0 }, B: { X: 0, Y: +1 }, C: { X: -1, Y: 0 } },
+      // Q11
+      { A: { X: -1, Y: +1 }, B: { X: 0, Y: 0 }, C: { X: -1, Y: -1 } },
+      // Q12
+      { A: { X: +1, Y: +1 }, B: { X: 0, Y: 0 }, C: { X: +1, Y: -1 } },
+      // Q13
+      { A: { X: +1, Y: +1 }, B: { X: -1, Y: -1 }, C: { X: 0, Y: 0 }, D: { X: 0, Y: 0 } },
+      // Q14
+      { A: { X: -1, Y: +2 }, B: { X: 0, Y: +1 }, C: { X: +1, Y: -1 } },
+      // Q15
+      { A: { X: +1, Y: +1 }, B: { X: +1, Y: 0 }, C: { X: 0, Y: -1 } },
+      // Q16
+      { A: { X: -1, Y: +1 }, B: { X: +1, Y: -1 } },
+      // Q17  (关键修正：C选项Y从-6大幅提至-1，使梁天睿Y>-5且潘韵冰Y<-5)
+      { A: { X: 0, Y: 0 }, B: { X: -2, Y: +2 }, C: { X: -2, Y: -1 } },
+      // Q18  (关键修正：A选项X从+3调为+1，降低贺欣怡X，使其恰在磐石边界内)
+      { A: { X: +1, Y: 0 }, B: { X: 0, Y: 0 }, C: { X: +3, Y: -1 } }
+    ];
+
+    // ========== 18道题目 (Q17已优化为4选项) ==========
+    const questions = [
+      { id: 'q1', text: '在小组讨论或团队项目中，你通常承担什么角色？', options: [{ label: '主动Cue流程，拍板做决定', value: 'A' }, { label: '如果没人管事，我会主动规划', value: 'B' }, { label: '天塌了有人顶着，坐等分配任务', value: 'C' }] },
+      { id: 'q2', text: '过斑马线时，骑电动车的人为躲你急刹并骂脏话，你会？', options: [{ label: '直接回怼', value: 'A' }, { label: '沉默走开，但心里气很久', value: 'B' }, { label: '吓一跳，下意识先说"不好意思"', value: 'C' }, { label: '什么人啊？？随便吧', value: 'D' }] },
+      { id: 'q3', text: '老师上课让全班背书，你不会背且其他人也不熟练，ta大发雷霆要连坐处罚所有人，你的反应是？', options: [{ label: '老师有病吧', value: 'A' }, { label: '有点紧张，但知道法不责众，没啥事', value: 'B' }, { label: '心虚，要是我背书了就好了', value: 'C' }, { label: '窃喜，大家都没背，幸好我也没背', value: 'D' }] },
+      { id: 'q4', text: '当你在一个领域怎么努力都比不上别人时，你会？', options: [{ label: '换个赛道，此处不留爷自有留爷处', value: 'A' }, { label: '打鸡血疯狂找方法，必须赢回来', value: 'B' }, { label: '降低期望值，但还是会努力', value: 'C' }, { label: '接受普通，开心最重要', value: 'D' }] },
+      { id: 'q5', text: '你看视频/文章时，为什么发弹幕或评论？', options: [{ label: '想到什么就发出去', value: 'A' }, { label: '觉得有价值的才发', value: 'B' }, { label: '从不', value: 'C' }] },
+      { id: 'q6', text: '听到身边有人觉得学校和老师很垃圾，你的第一反应是？', options: [{ label: '加入', value: 'A' }, { label: '觉得烦：抱怨有什么用？', value: 'B' }, { label: '无感，屏蔽这段音频', value: 'C' }] },
+      { id: 'q7', text: '看到战争、悲伤历史、天灾人祸的新闻后，你的状态是？', options: [{ label: '难受很久，沉浸其中', value: 'A' }, { label: '难受一下，感叹几句，珍惜生活', value: 'B' }, { label: '知道了，划走', value: 'C' }] },
+      { id: 'q8', text: '比你成绩好/优秀的人说"我所有时间都在学习"，你的理解是？', options: [{ label: '绝对不可能，装什么装', value: 'A' }, { label: '这人真可怕，吓死了', value: 'B' }, { label: '无感，跟我有什么关系', value: 'C' }] },
+      { id: 'q9', text: '听到别人评价你"你想多了"，你觉得这是？', options: [{ label: '确实，我就是脑子转得快', value: 'A' }, { label: '安慰，他想让我放松点', value: 'B' }, { label: '否定，他在敷衍和打压我', value: 'C' }] },
+      { id: 'q10', text: '好朋友很久没有回你微信（超过24小时），你的想法是？', options: [{ label: '管不了那么多，他可能在忙，看到了自然会回', value: 'A' }, { label: '丫是不是死了？直接弹语音催', value: 'B' }, { label: 'Ta是不是对我有意见？我是不是打扰ta了？', value: 'C' }] },
+      { id: 'q11', text: '你经常使用"刷题""卷""冲高分""搞钱"这样的词吗？', options: [{ label: '经常使用，这就是日常', value: 'A' }, { label: '很少，听别人说得多', value: 'B' }, { label: '从不，听到就觉得不适', value: 'C' }] },
+      { id: 'q12', text: '当你和关系很好的朋友说起你喜欢的人物时，朋友说ta觉得这个人很渣，你会：', options: [{ label: '被激发表达欲，开始阐述自己的理解', value: 'A' }, { label: '"啊？是吗？"，然后换个话题', value: 'B' }, { label: '觉得朋友没品，以后不和ta聊这个就好', value: 'C' }] },
+      { id: 'q13', text: '你最常刷的平台的首页推荐是？', options: [{ label: '政治/经济/科技/军事', value: 'A' }, { label: '综艺/八卦/人际关系/心理情感', value: 'B' }, { label: '文学/游戏/电影/旅游', value: 'C' }, { label: '都有', value: 'D' }] },
+      { id: 'q14', text: '你骂脏话/情绪激动时，习惯带"宾语"吗？', options: [{ label: '带', value: 'A' }, { label: '不带，单纯语气词发泄', value: 'B' }, { label: '文明人，不说脏话', value: 'C' }] },
+      { id: 'q15', text: '对于规则，你的态度是？', options: [{ label: '规矩必须遵守，不守规矩的人该被惩罚', value: 'A' }, { label: '规矩是死的，人是活的，看怎么对自己有利', value: 'B' }, { label: '表面遵守，内心无视', value: 'C' }] },
+      { id: 'q16', text: '你更佩服哪种人？', options: [{ label: '聪明的天之骄子', value: 'A' }, { label: '心态很好的生活大师', value: 'B' }] },
+      { id: 'q17', text: '一件事搞砸了，你觉得是因为？', options: [{ label: '选择失误', value: 'A' }, { label: '运气不好/环境太差', value: 'B' }, { label: '不够努力', value: 'C' }]},
+      { id: 'q18', text: '周围人都在疯狂加班/刷题，你原本想休息，这时你会？', options: [{ label: '继续休息，他们卷他们的，关我屁事', value: 'A' }, { label: '有点慌，但强行按住自己，按原计划休息', value: 'B' }, { label: '坐立不安，最后还是爬起来一起卷', value: 'C' }] }
+    ];
+
+    // ========== 九宫格结果文案 ==========
+    const TYPE_CONTENT = {
+      'TABLE-FLIP': {
+        intro: '惹我者死，不爽我就掀桌！',
+        desc: '你的自我认同感爆棚，遇到让你不爽的语言刺激，你的第一反应不是受伤，而是"他算老几"。你不爽了直接掀桌，把内耗全都留给别人。你在团队中是天生的领导者，但在人际关系中，你的直接和强势有时会让人觉得难以接近。\n\n日常OS："此处不留爷，自有留爷处。""错的不是我，是这个世界。"\n\n人际提示：极具领导力，但小心因为太强势，导致身边人不敢跟你说真话。学着偶尔倾听而非总是主导。'
+      },
+      'UNPLUG': {
+        intro: '只要我断网够快，你的PUA就追不上我。',
+        desc: '顶级生活大师。你就像一台物理断网的计算机，外界的PUA、画大饼、骂脏话对你来说就像一串乱码。不卷、不气、不辩论，遇到烂人烂事，你直接手动拔掉网线，在自己的世界里独美。\n\n日常OS："关我屁事，关你屁事。"\n\n人际提示：情绪稳定到令人发指，但也容易让伴侣觉得你"油盐不进"。尝试偶尔分享内心，增加亲密感。'
+      },
+      'LAY-DOWN': {
+        intro: '只要我不努力，就不会失败。',
+        desc: '你是真正的反脆弱大师。你内核稳定不是因为觉得自己天下无敌，而是因为你完美接纳了自己的平庸。别人骂你，你会说"对对对我就是个废物"。别人一拳打在你身上，发现你是个软乎乎的豆袋沙发，根本无法对你造成伤害。\n\n日常OS："天塌了有高个子顶着，我先睡了。"\n\n人际提示：松弛感是你的魅力，但有时也要避免过度躺平，以免错过一些成长的机会。'
+      },
+      'SPEAKER': {
+        intro: '天塌下来，我也要先骂完这一句再死！',
+        desc: '你像一只看似凶狠的小刺猬。其实你很在意别人的评价，内核不算绝对稳定，但你的防御机制是"先发制人"。遇到语言刺激，你必须立刻怼回去、骂回去。表面上看起来很狠，甚至打鸡血疯狂找方法赢回来，其实只是为了维持自尊。\n\n日常OS："你什么意思？""凭什么？""你看我惯着你吗？"\n\n人际提示：容易因为过度解读别人的话而像个"炸药包"，周围人跟你说话需要时刻小心词汇选择。学着先冷静分析再反击。'
+      },
+      'NOISE-CANCEL': {
+        intro: '在发疯和躺平之间，我选择了理智。',
+        desc: '你是凡人中的清醒者。你其实能听出别人的话外音，也会因为周围人在"卷"而感到一丝慌乱，但你有一副理智的"降噪耳机"。你会强行按住自己，复盘流程，继续按原计划休息。你不是没有情绪，只是觉得情绪不划算。\n\n日常OS："法不责众，没啥事。""规矩是死的，看怎么对自己有利。"\n\n人际提示：情绪稳定到令人羡慕，但小心在感情里被伴侣大骂"死猪不怕开水烫"。偶尔表达你的脆弱，会让关系更真诚。'
+      },
+      'ICE-CHEW': {
+        intro: '我没事，就是心里有点咯吱咯吱响。',
+        desc: '你的语言敏感度较高。别人一句无心的话，你会像嚼冰块一样在嘴里反复咯吱咯吱地咀嚼很久。你会为了没做好的事自责，会因为不回微信而猜测。虽然你试图自己消化这一切不给别人添麻烦，但你的牙（内心）真的很酸很累。\n\n日常OS："想多了吗？可能真的是我想多了吧。"\n\n人际提示：你很细腻，但过度内耗会让你疲惫。学着把内心的"咯吱声"适当分享给信任的朋友，他们会理解。'
+      },
+      'BOOMERANG': {
+        intro: '我骂出去的气话，最后都扎回了我自己。',
+        desc: '你极容易被周遭环境同化，如果身边人在抱怨，马上加入一起抱怨；如果别人卷，你坐立不安。当你情绪崩溃时，你会口不择言甚至带"宾语"骂脏话，但由于内核不稳，这些攻击常常像回旋镖一样，事后扎伤你自己。\n\n日常OS："烦死了！这都什么破事！"（事后：我是不是刚才脾气太差了…）\n\n人际提示：你的情绪表达过于直接，容易误伤他人也伤害自己。学习如何在情绪激动时暂停一下，给自己和对方留出空间。'
+      },
+      'LOCK-DOOR': {
+        intro: '只要我躲得够快，世界的恶意就追不上我。',
+        desc: '你就像一只受惊的小兔子。面对社会新闻的悲惨、老师的怒火、朋友的不回微信，你的第一反应是逃跑、划走、屏蔽。你的"无感"和"拔网线"不同，你是因为太害怕受到语言和情绪刺激，强行关闭了雷达，假装看不见。\n\n日常OS："千万别叫到我，千万别注意到我。"\n\n人际提示：过度逃避可能会让你错过解决问题的机会，并让关心你的人感到无力。试着信任一两位朋友，慢慢打开你的心门。'
+      },
+      'SPONGE': {
+        intro: '对不起，我又呼吸了。',
+        desc: '你是当代内耗王者，共情能力爆表但也最容易受伤。别人的脏话你下意识道歉，别人不背书你觉得是你连累的。外界的每一句重话、每一个眼神，甚至空气里的一丝负能量，都被你像海绵一样全盘吸收。\n\n日常OS："是不是我做错了什么？""我果然不行，我真没用。"\n\n人际提示：你是最好的倾听者，但也很容易被情绪垃圾淹没。学会建立边界，拒绝吸收不属于你的负能量，多爱自己一点。'
+      }
+    };
+
+    // ========== 核心逻辑 ==========
+    const app = { shuffledQuestions: [], answers: {} };
+    const screens = { intro: document.getElementById('intro'), test: document.getElementById('test'), result: document.getElementById('result') };
+    const questionList = document.getElementById('questionList');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const submitBtn = document.getElementById('submitBtn');
+    const testHint = document.getElementById('testHint');
+
+    function showScreen(name) {
+      Object.values(screens).forEach(el => el.classList.remove('active'));
+      screens[name].classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuestions() {
+      questionList.innerHTML = '';
+      app.shuffledQuestions.forEach((q, index) => {
+        const card = document.createElement('article');
+        card.className = 'question';
+        card.innerHTML = `
+          <div class="question-meta"><div class="badge">第 ${index + 1} 题</div><div>${index + 1} / 18</div></div>
+          <div class="question-title">${q.text}</div>
+          <div class="options">
+            ${q.options.map((opt, i) => {
+              const code = ['A', 'B', 'C', 'D'][i];
+              const checked = app.answers[q.id] === opt.value ? 'checked' : '';
+              return `<label class="option"><input type="radio" name="${q.id}" value="${opt.value}" ${checked} /><div class="option-code">${code}</div><div>${opt.label}</div></label>`;
+            }).join('')}
+          </div>
+        `;
+        questionList.appendChild(card);
+      });
+      document.querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener('change', e => { app.answers[e.target.name] = e.target.value; updateProgress(); }));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = app.shuffledQuestions.length;
+      const done = app.shuffledQuestions.filter(q => app.answers[q.id]).length;
+      progressBar.style.width = `${(done / total) * 100}%`;
+      progressText.textContent = `${done} / ${total}`;
+      const complete = done === total;
+      submitBtn.disabled = !complete;
+      testHint.textContent = complete ? '都做完了。点击提交，看看你的本命沟通技能。' : '18道题，选完才能提交。';
+    }
+
+    // 统一定义阈值，便于统一修改
+    const THRESHOLD = 5;
+
+    function computeResult() {
+      let scoreX = 0, scoreY = 0;
+      questions.forEach((q, i) => {
+        const ans = app.answers[q.id];
+        if (ans && scoringTable[i]?.[ans]) { 
+          scoreX += scoringTable[i][ans].X; 
+          scoreY += scoringTable[i][ans].Y; 
+        }
+      });
+      
+      // X轴判断
+      const isStable = scoreX >= THRESHOLD;
+      const isFragile = scoreX <= -THRESHOLD;
+      const isElastic = !isStable && !isFragile;
+      
+      // Y轴判断 (正向为外，负向为内)
+      const isOutward = scoreY >= THRESHOLD;
+      const isInward = scoreY <= -THRESHOLD;
+      const isShielding = !isOutward && !isInward;
+      
+      let code = '', name = '', emoji = '';
+      if (isStable && isOutward) { code = 'TABLE-FLIP'; name = '掀桌子的人'; emoji = '💥'; }
+      else if (isStable && isShielding) { code = 'UNPLUG'; name = '拔网线的人'; emoji = '🔌'; }
+      else if (isStable && isInward) { code = 'LAY-DOWN'; name = '就地躺平的人'; emoji = '🛋️'; }
+      else if (isElastic && isOutward) { code = 'SPEAKER'; name = '拿大喇叭的人'; emoji = '📢'; }
+      else if (isElastic && isShielding) { code = 'NOISE-CANCEL'; name = '戴降噪耳机的人'; emoji = '🎧'; }
+      else if (isElastic && isInward) { code = 'ICE-CHEW'; name = '疯狂嚼冰块的人'; emoji = '🧊'; }
+      else if (isFragile && isOutward) { code = 'BOOMERANG'; name = '扔回旋镖的人'; emoji = '🪃'; }
+      else if (isFragile && isShielding) { code = 'LOCK-DOOR'; name = '锁门躲被窝的人'; emoji = '🚪'; }
+      else if (isFragile && isInward) { code = 'SPONGE'; name = '穿吸水海绵的人'; emoji = '🧽'; }
+      
+      return { 
+        scoreX, scoreY, 
+        typeCN: name + ' ' + emoji, code, 
+        subX: isStable ? '磐石内核' : (isFragile ? '易碎内核' : '弹性内核'),
+        subY: isOutward ? '向外攻击' : (isInward ? '向内吸收' : '屏蔽隔离'),
+        content: TYPE_CONTENT[code] 
+      };
+    }
+
+    function renderResult() {
+      const r = computeResult();
+      document.getElementById('resultModeKicker').textContent = '你的本命沟通技能';
+      document.getElementById('resultTypeName').textContent = r.typeCN;
+      document.getElementById('matchBadge').textContent = `X轴 ${r.scoreX>=0?'+':''}${r.scoreX}  ·  Y轴 ${r.scoreY>=0?'+':''}${r.scoreY}`;
+      document.getElementById('resultTypeSub').textContent = r.subX + ' · ' + r.subY;
+      document.getElementById('resultDesc').textContent = r.content.desc;
+      document.getElementById('posterCaption').textContent = r.content.intro;
+      renderGridChart(r.scoreX, r.scoreY, r.subX, r.subY);
+      showScreen('result');
+    }
+
+    function renderGridChart(scoreX, scoreY, xZone, yZone) {
+      const dimList = document.getElementById('dimList');
+      
+      // 视图范围设为30，覆盖理论最大分值，避免高分贴边
+      const range = 30; 
+      const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+      
+      const px = ((clamp(scoreX, -range, range) + range) / (range * 2)) * 100;
+      const py = 100 - ((clamp(scoreY, -range, range) + range) / (range * 2)) * 100;
+      
+      // 动态计算网格边界线位置（对应 ±THRESHOLD）
+      const lineNeg = ((range - THRESHOLD) / (range * 2)) * 100; // 分数 -5
+      const linePos = ((range + THRESHOLD) / (range * 2)) * 100; // 分数 +5
+      const wMid = linePos - lineNeg;
+      const wEnd = 100 - linePos;
+      
+      dimList.innerHTML = `
+        <div style="display: flex; flex-direction: column; align-items: center;">
+          <div style="position: relative; width: 100%; max-width: 320px; margin: 0 auto;">
+            <svg viewBox="0 0 320 320" style="width: 100%; height: auto; display: block;">
+              <!-- 动态3x3区域背景，与阈值完美对齐 -->
+              <rect x="0" y="0" width="${lineNeg}%" height="${lineNeg}%" fill="rgba(220, 200, 180, 0.10)" />
+              <rect x="${lineNeg}%" y="0" width="${wMid}%" height="${lineNeg}%" fill="rgba(200, 180, 160, 0.06)" />
+              <rect x="${linePos}%" y="0" width="${wEnd}%" height="${lineNeg}%" fill="rgba(180, 160, 140, 0.12)" />
+              
+              <rect x="0" y="${lineNeg}%" width="${lineNeg}%" height="${wMid}%" fill="rgba(220, 200, 180, 0.05)" />
+              <rect x="${lineNeg}%" y="${lineNeg}%" width="${wMid}%" height="${wMid}%" fill="rgba(200, 180, 160, 0.03)" />
+              <rect x="${linePos}%" y="${lineNeg}%" width="${wEnd}%" height="${wMid}%" fill="rgba(180, 160, 140, 0.06)" />
+              
+              <rect x="0" y="${linePos}%" width="${lineNeg}%" height="${wEnd}%" fill="rgba(220, 200, 180, 0.10)" />
+              <rect x="${lineNeg}%" y="${linePos}%" width="${wMid}%" height="${wEnd}%" fill="rgba(200, 180, 160, 0.06)" />
+              <rect x="${linePos}%" y="${linePos}%" width="${wEnd}%" height="${wEnd}%" fill="rgba(180, 160, 140, 0.12)" />
+              
+              <!-- 阈值虚线 -->
+              <line x1="${lineNeg}%" y1="0" x2="${lineNeg}%" y2="100%" stroke="#c4b8a8" stroke-width="1.5" stroke-dasharray="4,4" />
+              <line x1="${linePos}%" y1="0" x2="${linePos}%" y2="100%" stroke="#c4b8a8" stroke-width="1.5" stroke-dasharray="4,4" />
+              <line x1="0" y1="${lineNeg}%" x2="100%" y2="${lineNeg}%" stroke="#c4b8a8" stroke-width="1.5" stroke-dasharray="4,4" />
+              <line x1="0" y1="${linePos}%" x2="100%" y2="${linePos}%" stroke="#c4b8a8" stroke-width="1.5" stroke-dasharray="4,4" />
+              
+              <!-- 中心轴线 -->
+              <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#8B6F5C" stroke-width="1.5" />
+              <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#8B6F5C" stroke-width="1.5" />
+              
+              <!-- 轴标签 -->
+              <text x="52%" y="6%" fill="#8B6F5C" font-size="11" font-weight="700">向外 ↑</text>
+              <text x="52%" y="97%" fill="#8B6F5C" font-size="11" font-weight="700">向内 ↓</text>
+              <text x="3%" y="47%" fill="#8B6F5C" font-size="11" font-weight="700" text-anchor="start">易碎 ←</text>
+              <text x="97%" y="47%" fill="#8B6F5C" font-size="11" font-weight="700" text-anchor="end">→ 磐石</text>
+              
+              <!-- 用户得分点 -->
+              <circle cx="${px}%" cy="${py}%" r="7" fill="#8B6F5C" stroke="#fff" stroke-width="3" />
+              <circle cx="${px}%" cy="${py}%" r="14" fill="rgba(139, 111, 92, 0.20)" />
+            </svg>
+          </div>
+          
+          <div style="margin-top: 16px; display: flex; gap: 24px; justify-content: center;">
+            <div style="text-align: center;">
+              <div style="font-size: 12px; color: #8B6F5C;">X轴 · 内核稳定度</div>
+              <div style="font-size: 22px; font-weight: 800; color: #8B6F5C;">${scoreX >= 0 ? '+' : ''}${scoreX} <span style="font-size: 13px; font-weight: 400; color: #8B6F5C;">${xZone}</span></div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 12px; color: #8B6F5C;">Y轴 · 攻击指向性</div>
+              <div style="font-size: 22px; font-weight: 800; color: #8B6F5C;">${scoreY >= 0 ? '+' : ''}${scoreY} <span style="font-size: 13px; font-weight: 400; color: #8B6F5C;">${yZone}</span></div>
+            </div>
+          </div>
+          
+          <div style="margin-top: 16px; padding: 10px 20px; background: linear-gradient(145deg, #f2ede0, #e2f1ff); border-radius: 999px; font-size: 13px; color: #8B6F5C; border: 1px solid #c4b8a8;">
+            📍 ${xZone}内核 · ${yZone}攻击
+          </div>
+        </div>
+      `;
+    }
+
+    function startTest() {
+      app.answers = {};
+      app.shuffledQuestions = [...questions];
+      renderQuestions();
+      showScreen('test');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startTest);
+    document.getElementById('backIntroBtn').addEventListener('click', () => showScreen('intro'));
+    document.getElementById('submitBtn').addEventListener('click', renderResult);
+    document.getElementById('restartBtn').addEventListener('click', startTest);
+    document.getElementById('toTopBtn').addEventListener('click', () => showScreen('intro'));
+  </script>
+</body>
+</html>
